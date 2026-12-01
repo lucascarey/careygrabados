@@ -41,11 +41,12 @@ button{font:inherit;cursor:pointer}
 .tabs button b.debt{background:#d6402f;color:#fff}
 .tabs button.on b.debt{background:#d6402f}
 .tabs button.on b{background:rgba(255,255,255,.2)}
-#pv{position:fixed;inset:0;z-index:4;background:var(--bg);overflow:auto;padding:104px 16px 96px;display:none}
-#pv.open{display:block}
-#pv .wrap{max-width:1100px;margin:0 auto}
-#pv h1{font:700 20px var(--t);margin:8px 0 4px;color:var(--pine)}
-#pv .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+#pv,#sv{position:fixed;inset:0;z-index:4;background:var(--bg);overflow:auto;padding:104px 16px 96px;display:none}
+#pv.open,#sv.open{display:block}
+#pv .wrap,#sv .wrap{max-width:1100px;margin:0 auto}
+#sv .wrap{max-width:820px}
+#sv h1,#pv h1{font:700 20px var(--t);margin:8px 0 4px;color:var(--pine)}
+#pv .sub,#sv .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
 #pnote{margin-bottom:12px}
 #pnote p{background:#fff4dc;color:#8a5a00;border:1px solid #f0d9a0;border-radius:10px;padding:8px 10px;font-size:13px;margin:0}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;align-items:start}
@@ -61,6 +62,37 @@ button{font:inherit;cursor:pointer}
 .pf input,.pf select,.pf textarea{font-size:14px;padding:7px 9px}
 .edrow input.i,.edrow textarea.i{padding:5px 8px;font-size:14px}
 .sv-ok{color:var(--ok)}
+
+.stbl{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.stbl th{font:700 11px var(--t);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;text-align:left;padding:10px 12px;background:#fafaf6}
+.stbl td{padding:9px 12px;border-top:1px solid var(--line);font-size:15px;vertical-align:middle}
+.stbl .num{text-align:right;white-space:nowrap}
+.stbl th.num{text-align:right}
+.stbl .ic{width:54px;padding-right:0}
+.stbl .ic img{width:42px;height:42px;object-fit:contain;display:block}
+.stbl small{display:block;color:var(--bad);font-size:12px;margin-top:2px}
+.stbl tbody tr[data-k]{cursor:pointer}
+.stbl tbody tr[data-k]:hover{background:#fbfbf7}
+.stbl .low{color:var(--bad)}
+.tag{font-size:12px;background:#eef0e8;border-radius:99px;padding:3px 9px;color:var(--muted)}
+.pill{font-size:12px;background:#fdecd0;color:#8a5a00;border-radius:99px;padding:3px 9px;font-weight:700}
+.stp{display:inline-flex;gap:6px;align-items:center}
+.stp input.i{width:64px;text-align:center;padding:5px 6px}
+.fab{position:fixed;right:16px;bottom:16px;z-index:7;display:flex;gap:8px}
+.fab .btn{box-shadow:0 6px 18px rgba(0,0,0,.12);padding:11px 16px;font-weight:600}
+.arow{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.arow img{width:38px;height:38px;object-fit:contain}
+.arow .an{flex:1;min-width:0}
+.arow .an small{display:block;color:var(--muted);font-size:12px}
+.arow .qn{min-width:22px;text-align:center;font-weight:700}
+.dunit{display:flex;gap:10px;align-items:center;margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:12px}
+.dunit .dz{width:64px;height:64px;border-radius:8px;background:#f3f3ec;display:grid;place-items:center;overflow:hidden;flex:none;font-size:11px}
+.dunit .dz img{width:100%;height:100%;object-fit:cover}
+.dunit .dm{flex:1;min-width:0}
+.dunit .btns{margin-top:4px}
+.dunit .btns .btn{min-width:0;flex:none}
+.pill.mob{display:none}
+@media (max-width:700px){.stbl .col-c{display:none}.pill.mob{display:inline-block;margin-left:6px}.stbl td{padding:9px 8px}.fab{bottom:calc(76px + env(safe-area-inset-bottom))}#sv{padding-bottom:150px}}
 
 #fade{position:fixed;inset:0;background:var(--bg);opacity:0;pointer-events:none;z-index:4}
 #labels{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
@@ -175,6 +207,8 @@ a{color:var(--pine)}
   </div>
 </div>
 <nav class="tabs"><button data-v="main" class="on">Pedidos <b id="tcPed"></b></button><button data-v="shelf">Estantería</button><button data-v="board">Corcho <b id="tcBoard"></b><b id="tcDebt" class="debt"></b></button><button data-v="params">Parámetros</button></nav>
+<div id="sv"><div class="wrap"><h1>Estantería</h1><p class="sub">Lo que hay en stock y lo que hay que comprar.</p><div id="sv-body"></div></div>
+<div class="fab"><button class="btn primary" id="shelfNew">+ Armar pedido</button><button class="btn" id="shelfEdit">✎ Editar</button></div></div>
 <div id="pv"><div class="wrap"><h1>Parámetros del láser</h1><p class="sub">Tocá cualquier valor para editarlo: se guarda solo en la planilla.</p><div id="pnote"></div><div class="pgrid" id="pgrid"></div></div></div>
 <div id="fade"></div>
 <div class="hint" id="hint">Pasá el mouse por una caja para ver el pedido, clic para fijarlo · Arrastrá las cajas listas al pozo · Ruedita para acercar</div>
@@ -285,9 +319,11 @@ function demoCall(action, b) {
   return new Promise(r => setTimeout(() => {
     if (action === 'data') return r(JSON.parse(JSON.stringify(window.__demo || (window.__demo = demoData()))));
     if (action === 'flag') { const p = { ...find(b.id) }; p[b.field] = b.value; const k = { grabado: 'fGrabado', entregado: 'fEntregado' }[b.field]; if (k) p[k] = b.value ? Date.now() : null; if (b.field === 'entregado' && b.value && !p.grabado) { p.grabado = true; p.fGrabado = Date.now(); } saveDemo(p); return r({ pedido: p }); }
-    if (action === 'create') { const o = b.order; const p = { id: 'APP-' + Math.random().toString(36).slice(2, 8).toUpperCase(), producto: o.producto, cantidad: String(o.cantidad || 1), idea: o.idea || '', envio: o.envio || '', nombre: o.nombre, whatsapp: o.whatsapp || '', pagado: !!o.pagado, entregado: false, grabado: false, fEntregado: null, fGrabado: null, ingreso: Date.now(), diseno: '', foto: '', color: o.color || '' }; window.__demo.pedidos.push(p); return r({ pedido: p }); }
-    if (action === 'update') { const p = { ...find(b.id), ...b.fields }; saveDemo(p); return r({ pedido: p }); }
-    if (action === 'upload') { const p = { ...find(b.id) }; const fid = 'demo_' + Math.random().toString(36).slice(2); (window.__files ||= {})[fid] = b; p[b.kind] = fid; saveDemo(p); return r({ pedido: p }); }
+    if (action === 'create') { const o = b.order; const p = { id: 'APP-' + Math.random().toString(36).slice(2, 8).toUpperCase(), producto: o.producto, cantidad: String(o.cantidad || 1), idea: o.idea || '', envio: o.envio || '', nombre: o.nombre, whatsapp: o.whatsapp || '', pagado: !!o.pagado, entregado: false, grabado: false, fEntregado: null, fGrabado: null, ingreso: Date.now(), diseno: '', foto: '', color: o.color || '', distintos: false, disenos: [], compra: items({ producto: o.producto, cantidad: o.cantidad }).some(i => A_PEDIDO.has(i.clave)) ? 'Por comprar' : '' }; window.__demo.pedidos.push(p);
+      items(p).forEach(i => { const s = window.__demo.stock.find(x => x.clave === i.clave); if (s && s.cantidad != null && !A_PEDIDO.has(i.clave)) s.cantidad = Math.max(0, s.cantidad - i.cant); });
+      return r({ pedido: p, stock: window.__demo.stock }); }
+    if (action === 'update') { const p = { ...find(b.id), ...b.fields }; if ('distintos' in (b.fields || {})) { if (p.distintos) { p._uno = p._uno ?? find(b.id).diseno; p.disenos = p.disenos || []; } p.diseno = demoDis(p); } saveDemo(p); return r({ pedido: p }); }
+    if (action === 'upload') { const p = { ...find(b.id) }; const fid = 'demo_' + Math.random().toString(36).slice(2); (window.__files ||= {})[fid] = b; if (b.kind === 'diseno' && b.idx !== undefined && b.idx !== null) { const d = [...(p.disenos || [])]; while (d.length <= b.idx) d.push(''); d[b.idx] = fid; p.disenos = d; p.distintos = true; p.diseno = demoDis(p); } else p[b.kind] = fid; saveDemo(p); return r({ pedido: p }); }
     if (action === 'file') { const f = (window.__files || {})[b.fileId]; return r(f ? { name: f.name, mime: f.mime, data: f.data } : { name: 'x.png', mime: 'image/png', data: '' }); }
     if (action === 'params') { const L = window.__demo.parametros; let q = L.find(x => x.clave === b.clave); if (!q) { q = { clave: b.clave }; L.push(q); } Object.assign(q, b.fields || {}); return r({ parametros: L }); }
     if (action === 'compra') { const p = { ...find(b.id), compra: b.estado, fLlego: b.estado === 'Llegó' ? Date.now() : null }; saveDemo(p); return r({ pedido: p }); }
@@ -295,10 +331,11 @@ function demoCall(action, b) {
     r({});
   }, 150));
 }
+function demoDis(p) { if (!p.distintos) return p._uno || ''; const n = unidadesDe(p).length, d = p.disenos || []; return d.length >= n && d.slice(0, n).every(Boolean) ? d[0] : ''; }
 function saveDemo(p) { const a = window.__demo.pedidos; const i = a.findIndex(x => x.id === p.id); if (i >= 0) a[i] = p; }
 function demoData() {
   const now = Date.now(), d = h => now - h * 3600e3;
-  const P = (id, producto, cantidad, idea, envio, nombre, whatsapp, extra = {}) => ({ id, producto, cantidad, idea, envio, nombre, whatsapp, pagado: false, entregado: false, grabado: false, fEntregado: null, fGrabado: null, ingreso: null, diseno: '', foto: '', color: '', ...extra });
+  const P = (id, producto, cantidad, idea, envio, nombre, whatsapp, extra = {}) => ({ id, producto, cantidad, idea, envio, nombre, whatsapp, pagado: false, entregado: false, grabado: false, distintos: false, disenos: [], fEntregado: null, fGrabado: null, ingreso: null, diseno: '', foto: '', color: '', ...extra });
   const E = { pagado: true, entregado: true, grabado: true };
   return {
     ahora: now,
@@ -314,6 +351,7 @@ function demoData() {
       P('DEMO-09', 'Botella 1 litro negro', '', 'Escudo', 'Envío', 'Cliente I', '', { ...E, pagado: false, fEntregado: d(400) }),
       P('DEMO-10', 'Botella OZZ 960 ml', '1', '', 'Envío', 'Cliente J', '', { ...E, fEntregado: d(300), ingreso: d(350) }),
       P('DEMO-11', 'Mate Criollo', '1', 'Espiral', 'Retira', 'Cliente K', '', { ingreso: d(170), grabado: true, fGrabado: d(20), diseno: 'demo' }),
+      P('DEMO-16', 'Botella OZZ 960 ml negra 4, azul 2', '6', 'Diseños personalizados', 'Retira', 'Cliente P', '', { ingreso: d(20), compra: 'Llegó', fLlego: d(10), distintos: true, disenos: ['demo', 'demo', 'demo', '', '', ''] }),
       P('DEMO-12', 'Mate de calabaza', '1', 'Una palabra', 'Envío', 'Cliente L', '', { ingreso: d(60) }),
       P('DEMO-13', 'Botella OZZ 960 ml', '1', 'Nombre y número', 'Envío', 'Cliente M', '', { ingreso: d(14), compra: 'Llegó', fLlego: d(10) }),
       P('DEMO-14', 'Termo Media Manija', '1', 'Logo', 'Retira', 'Cliente N', '', { ingreso: d(30), compra: 'Llegó', fLlego: d(28), diseno: 'demo', color: 'negro' }),
@@ -341,10 +379,14 @@ function items(p) {
   const t = String(p.producto || '').toLowerCase();
   const partes = t.split(/\+|,| y /).map(s => s.trim()).filter(Boolean);
   const total = parseInt(p.cantidad, 10) || parseInt((t.match(/^\s*(\d+)/) || [])[1], 10) || 1;
-  const ks = []; (partes.length ? partes : [t]).forEach(x => { const k = claveDe(x); if (k) ks.push(k); });
+  const ks = [], cuentas = []; (partes.length ? partes : [t]).forEach(x => { const k = claveDe(x); if (k) { ks.push(k); const m = x.match(/^\s*(\d+)\s*[x×]\s*/); cuentas.push(m ? parseInt(m[1], 10) : 0); } });
   if (!ks.length) ks.push('cliente');
+  // armado desde la estantería: "2 × Mate criollo + 1 × Botella OZZ 500" lleva la cantidad de cada uno
+  if (cuentas.length === ks.length && cuentas.every(n => n > 0)) return ks.map((k, i) => ({ clave: k, cant: cuentas[i] }));
   return ks.map(k => ({ clave: k, cant: ks.length === 1 ? total : 1 }));
 }
+// una entrada por unidad física del pedido (para cargar un diseño distinto a cada una)
+function unidadesDe(p) { const out = []; items(p).forEach(it => { for (let i = 0; i < it.cant && out.length < 60; i++) out.push(CORTO[it.clave] + (it.cant > 1 ? ' ' + (i + 1) : '')); }); return out; }
 function colorDe(p, clave) {
   const c = String(p.color || '').trim().toLowerCase();
   if (/^#[0-9a-f]{6}$/.test(c)) return c;
@@ -505,22 +547,58 @@ const CORTO = { criollo: 'Mate criollo', imperial: 'Mate imperial', acero: 'Mate
 
 /* ---------- miniaturas de producto (para el corcho) ---------- */
 const thumbCache = {};
-function thumb(clave, color) {
-  const key = clave + (color || '');
-  if (thumbCache[key]) return thumbCache[key];
-  const S = 256, rt = new THREE.WebGLRenderTarget(S, S);
-  const sc = new THREE.Scene(); sc.background = new THREE.Color('#eef0e8');
+// Dibuja el producto 3D (solo para sacarle una foto): con fondo (corcho) o transparente (recortes)
+function renderProduct(clave, color, transparent) {
+  const S = 256, rt = new THREE.WebGLRenderTarget(S, S, { samples: transparent ? 4 : 0 });
+  const sc = new THREE.Scene(); if (!transparent) sc.background = new THREE.Color('#eef0e8');
   sc.add(new THREE.HemisphereLight('#fff', '#dfe3d6', 2.2)); const dl = new THREE.DirectionalLight('#fff', 1.2); dl.position.set(-2, 3, 4); sc.add(dl);
   const p = buildProduct(clave, color); p.traverse(o => o.castShadow = false); sc.add(p);
   const box = new THREE.Box3().setFromObject(p), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
   const cam = new THREE.PerspectiveCamera(30, 1, .1, 50); const d = Math.max(size.y, size.x) / (2 * Math.tan(15 * Math.PI / 180)) * 1.3;
   cam.position.set(c.x + d * .2, c.y + d * .15, c.z + d); cam.lookAt(c);
-  renderer.setRenderTarget(rt); renderer.render(sc, cam); renderer.setRenderTarget(null);
+  const ca = renderer.getClearAlpha(), cc = renderer.getClearColor(new THREE.Color());
+  if (transparent) renderer.setClearColor(0x000000, 0);
+  renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc, cam); renderer.setRenderTarget(null);
+  renderer.setClearColor(cc, ca);
   const px = new Uint8Array(S * S * 4); renderer.readRenderTargetPixels(rt, 0, 0, S, S, px);
   const cv = document.createElement('canvas'); cv.width = cv.height = S; const ctx = cv.getContext('2d'); const img = ctx.createImageData(S, S);
   for (let y = 0; y < S; y++) img.data.set(px.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4);
+  if (transparent) for (let i = 0; i < img.data.length; i += 4) { const al = img.data[i + 3]; if (al > 0 && al < 255) { const k = 255 / al; img.data[i] = Math.min(255, img.data[i] * k); img.data[i + 1] = Math.min(255, img.data[i + 1] * k); img.data[i + 2] = Math.min(255, img.data[i + 2] * k); } }
   ctx.putImageData(img, 0, 0); rt.dispose();
-  return (thumbCache[key] = cv);
+  return cv;
+}
+function thumb(clave, color) {
+  const key = clave + (color || '');
+  return thumbCache[key] || (thumbCache[key] = renderProduct(clave, color, false));
+}
+
+/* ---------- recortes 2D (imagen del producto con borde blanco, tipo collage / ítem de Minecraft) ---------- */
+// Si más adelante hay fotos reales recortadas, se pueden poner en deposito/productos/<clave>.png y se usan en lugar de estos dibujos.
+const cutCache = {}, cutTex = {};
+function cutout(clave, color) {
+  const key = clave + '|' + (color || '');
+  if (cutCache[key]) return cutCache[key];
+  const raw = renderProduct(clave, color, true), S = raw.width, rc = raw.getContext('2d');
+  const data = rc.getImageData(0, 0, S, S).data; let x0 = S, y0 = S, x1 = 0, y1 = 0;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (data[(y * S + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 <= x0) { x0 = 0; y0 = 0; x1 = S - 1; y1 = S - 1; }
+  const B = 9, w = x1 - x0 + 1, h = y1 - y0 + 1, cv = document.createElement('canvas'); cv.width = w + B * 2 + 6; cv.height = h + B * 2 + 6;
+  const c = cv.getContext('2d');
+  const sil = document.createElement('canvas'); sil.width = cv.width; sil.height = cv.height; const sc = sil.getContext('2d');
+  sc.drawImage(raw, x0, y0, w, h, B + 3, B + 3, w, h); sc.globalCompositeOperation = 'source-in'; sc.fillStyle = '#ffffff'; sc.fillRect(0, 0, sil.width, sil.height);
+  c.save(); c.shadowColor = 'rgba(0,0,0,.28)'; c.shadowBlur = 5; c.shadowOffsetY = 2;
+  for (let r = 1; r <= B; r += 2) for (let k = 0; k < 20; k++) { const an = k / 20 * Math.PI * 2; c.drawImage(sil, Math.cos(an) * r, Math.sin(an) * r); }
+  c.restore();
+  for (let k = 0; k < 20; k++) { const an = k / 20 * Math.PI * 2; c.drawImage(sil, Math.cos(an) * B, Math.sin(an) * B); }
+  c.drawImage(raw, x0, y0, w, h, B + 3, B + 3, w, h);
+  return (cutCache[key] = cv);
+}
+function productSprite(clave, color, hgt) {
+  const key = clave + '|' + (color || ''), cv = cutout(clave, color);
+  let tex = cutTex[key]; if (!tex) { tex = cutTex[key] = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; }
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  sp.center.set(.5, 0); sp.scale.set(hgt * cv.width / cv.height, hgt, 1); sp.renderOrder = 3;
+  const g = new THREE.Group(); g.add(sp); return g;
 }
 
 /* ---------- caja de cartón ---------- */
@@ -543,6 +621,12 @@ const flagTex = canvasTex(128, 96, (c) => {
   c.fillStyle = '#e0674f'; c.fillRect(0, 0, 128, 96);
   c.fillStyle = '#fff'; c.font = `700 70px ${FONT_T}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('!', 50, 52);
 });
+const buyTex = canvasTex(256, 96, (c) => {
+  c.fillStyle = '#e0a020'; c.fillRect(0, 0, 256, 96);
+  c.fillStyle = '#fff'; c.font = `700 52px ${FONT_T}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('COMPRAR', 128, 52);
+});
+const buyM = new THREE.MeshStandardMaterial({ map: buyTex, roughness: .7, side: THREE.DoubleSide });
+const buyGeo = new THREE.PlaneGeometry(.66, .25).translate(.33, 0, 0);
 const nuevoM = new THREE.MeshStandardMaterial({ map: nuevoTex, transparent: true, roughness: .6, alphaTest: .5 });
 const postitM = new THREE.MeshStandardMaterial({ map: postitTex, roughness: .8 });
 const flagM = new THREE.MeshStandardMaterial({ map: flagTex, roughness: .7, side: THREE.DoubleSide });
@@ -581,8 +665,13 @@ function buildBox(p) {
   put(flag, CYL(.016, .016, 1.05, 16), M('#1d1f1e'), 0, .52, 0);
   put(flag, SPH(.035), GLOSS, 0, 1.06, 0);
   const flagCloth = put(flag, flagGeo, flagM, .005, 1.02, 0, { cast: true });
+  // banderita amarilla "COMPRAR": el producto de este pedido todavía no se compró
+  const buy = new THREE.Group(); buy.position.set(BW / 2 - .1, BH, -BD / 2 + .12); g.add(buy);
+  put(buy, CYL(.016, .016, .95, 16), M('#1d1f1e'), 0, .47, 0);
+  put(buy, SPH(.035), GLOSS, 0, .96, 0);
+  const buyCloth = put(buy, buyGeo, buyM, .005, .8, 0, { cast: true });
   const content = new THREE.Group(); g.add(content);
-  g.userData = { id: p.id, flaps, outline, content, sticker, stTex, nuevo, postit, flag, flagCloth, tapeF, open: 1, target: 1, lift: 0, liftT: 0, isBox: true, sc: 1 };
+  g.userData = { id: p.id, flaps, outline, content, sticker, stTex, nuevo, postit, flag, flagCloth, buy, buyCloth, tapeF, open: 1, target: 1, lift: 0, liftT: 0, isBox: true, sc: 1 };
   g.traverse(o => { if (o.isMesh) o.userData.box = g; });
   return g;
 }
@@ -594,10 +683,9 @@ function fillBox(g, p) {
   let top = 0, lift = T;
   its.forEach(it => { const h = SIZE[it.clave] * (n > 1 ? .75 : 1); lift = Math.max(lift, BH - h * .35); });
   its.forEach((it, i) => {
-    const pr = buildProduct(it.clave, colorDe(p, it.clave));
     const sc = SIZE[it.clave] * (n > 1 ? .75 : 1);
-    pr.scale.setScalar(sc); pr.position.set((i - (n - 1) / 2) * spacing, lift, (i % 2 ? .1 : -.06) * (n > 1 ? 1 : 0)); pr.userData.baseY = lift; pr.userData.phase = i * 1.3;
-    top = Math.max(top, lift + sc * 1.05);
+    const pr = productSprite(it.clave, colorDe(p, it.clave), sc * 1.18); pr.position.set((i - (n - 1) / 2) * spacing, lift, (i % 2 ? .1 : -.06) * (n > 1 ? 1 : 0)); pr.userData.baseY = lift; pr.userData.phase = i * 1.3;
+    top = Math.max(top, lift + sc * 1.2);
     c.add(pr);
   });
   g.userData.topY = top;
@@ -623,8 +711,7 @@ function drawSticker(g) {
   const full = String(p.nombre || 'Sin nombre').trim() || 'Sin nombre';
   const prod = its.map(i => CORTO[i.clave]).join(' + ');
   const z = u.zone ?? 0;
-  const comp = esperaProducto(p) ? compraDe(p) : '';
-  const key = [full, prod, tot, z, p.pagado, comp].join('|'); if (u.stKey === key) return; u.stKey = key;
+  const key = [full, prod, tot, z, p.pagado].join('|'); if (u.stKey === key) return; u.stKey = key;
   const c = u.stTex.userData.ctx, W = 320, H = 168;
   c.clearRect(0, 0, W, H);
   c.save(); c.shadowColor = 'rgba(0,0,0,.18)'; c.shadowBlur = 6; c.shadowOffsetY = 2;
@@ -644,9 +731,8 @@ function drawSticker(g) {
   c.fillText(pr, 40, 120);
   if (tot > 1) { c.fillStyle = '#5E4B3B'; rr(c, W - 88, 96, 70, 36, 9); c.fill(); c.fillStyle = '#fff'; c.font = `700 24px ${FONT_T}`; c.textAlign = 'center'; c.fillText('x' + tot, W - 53, 123); c.textAlign = 'left'; }
   // código de barras decorativo
-  if (comp) { c.fillStyle = comp === 'En camino' ? '#5f8fae' : '#e0a020'; rr(c, 40, 132, W - 64, 24, 7); c.fill(); c.fillStyle = '#fff'; c.font = `700 15px ${FONT_B}`; c.textAlign = 'center'; c.fillText('ESPERANDO · ' + comp.toUpperCase(), 40 + (W - 64) / 2, 149); c.textAlign = 'left'; }
-  else { c.fillStyle = '#3a3a3a'; let x = 40; for (let i = 0; i < 26; i++) { const w = (i * 7 % 3) + 1; c.fillRect(x, 136, w, 12); x += w + 2; } }
-  if (p.pagado && !comp) { c.fillStyle = '#2f9e57'; c.font = `700 18px ${FONT_T}`; c.fillText('PAGADO', 152, 148); }
+  c.fillStyle = '#3a3a3a'; let x = 40; for (let i = 0; i < 26; i++) { const w = (i * 7 % 3) + 1; c.fillRect(x, 136, w, 12); x += w + 2; }
+  if (p.pagado) { c.fillStyle = '#2f9e57'; c.font = `700 18px ${FONT_T}`; c.fillText('PAGADO', 152, 148); }
   u.stTex.needsUpdate = true;
 }
 function updateBoxSigns(g, now) {
@@ -655,6 +741,7 @@ function updateBoxSigns(g, now) {
   u.nuevo.visible = !!f.nuevo;
   u.postit.visible = !!f.sinDiseno;
   u.flag.visible = !!f.trabado;
+  u.buy.visible = esperaProducto(p);
   drawSticker(g);
 }
 /* =========================================================
@@ -917,54 +1004,10 @@ function pitOff() { pit.userData.ring.material.opacity = 0; }
 /* ---------- flechas pintadas en el piso (el recorrido de las cajas) ---------- */
 const arrowGeo = (() => { const s = new THREE.Shape(); s.moveTo(-.5, -.1); s.lineTo(.15, -.1); s.lineTo(.15, -.26); s.lineTo(.55, 0); s.lineTo(.15, .26); s.lineTo(.15, .1); s.lineTo(-.5, .1); s.closePath(); return new THREE.ShapeGeometry(s); })();
 const arrows = [0, 1, 2].map(() => { const m = mesh(arrowGeo, M('#d3d7cc', { roughness: 1 }), false, true); m.rotation.x = -Math.PI / 2; scene.add(m); return m; });
-/* ---------- estantería ---------- */
+/* ---------- estantería: ahora es una tabla (ver renderShelf); acá queda un grupo vacío para no tocar el resto ---------- */
 const shelf = new THREE.Group();
-const SHELF_W = 4.6, SHELF_D = .8;
-// de abajo hacia arriba: [altura del estante, productos]
-const SHELF_LEVELS = [[.15, ['ozz960', 'ozz500']], [1.45, ['mediamanija', 'matesystem']], [2.75, ['imperial', 'criollo']], [3.55, ['acero']]];
-const SHELF_TOP = 4.35;
-const shelfSlots = {}; // clave -> {lane, items, top, x, y, w}
-{
-  const shelfM = M('#f5f5f0'), sideM = M('#e9eae3');
-  [...SHELF_LEVELS.map(l => l[0]), SHELF_TOP].forEach(y => put(shelf, RBOX(SHELF_W + .1, .08, SHELF_D, .035), shelfM, 0, y, 0));
-  [-SHELF_W / 2, SHELF_W / 2].forEach(x => put(shelf, RBOX(.1, SHELF_TOP + .12, SHELF_D, .045), sideM, x, (SHELF_TOP + .1) / 2, 0));
-  put(shelf, BOX(SHELF_W, SHELF_TOP, .03), M('#e3e6dd'), 0, SHELF_TOP / 2, -SHELF_D / 2, { cast: false });
-  const hitM = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
-  SHELF_LEVELS.forEach(([y, fila], li) => {
-    const next = (SHELF_LEVELS[li + 1] || [SHELF_TOP])[0];
-    const laneW = SHELF_W / fila.length;
-    fila.forEach((k, i) => {
-      const x = -SHELF_W / 2 + laneW * (i + .5);
-      const hit = new THREE.Mesh(new THREE.BoxGeometry(laneW - .1, next - y - .1, SHELF_D - .1), hitM);
-      hit.position.set(x, y + (next - y) / 2, 0); hit.userData.shelfItem = k; hit.userData.shelf = true; shelf.add(hit);
-      const items = new THREE.Group(); shelf.add(items);
-      shelfSlots[k] = { items, x, y: y + .04, w: laneW - .16, top: new THREE.Vector3(x, Math.min(next - .05, y + SIZE[k] * 1.1 + .25), .3) };
-    });
-  });
-  shelf.traverse(o => { if (o.isMesh) o.userData.shelf = true; });
-  scene.add(shelf);
-}
-// Pone en el estante tantas unidades como haya en stock (hasta lo que entra, en dos filas).
-function rebuildShelfStock() {
-  Object.entries(shelfSlots).forEach(([k, s]) => {
-    const st = state.stock.find(x => x.clave === k);
-    const n = !A_PEDIDO.has(k) && st && st.cantidad != null && !isNaN(st.cantidad) ? Math.max(0, st.cantidad) : 0;
-    if (s.shown === n) return; s.shown = n;
-    while (s.items.children.length) s.items.remove(s.items.children[0]);
-    const step = ANCHO[k] + .05, perRow = Math.max(1, Math.floor(s.w / step)), cap = perRow * 2;
-    const vis = Math.min(n, cap);
-    for (let i = 0; i < vis; i++) {
-      const row = i < perRow ? 0 : 1, col = row ? i - perRow : i;
-      const inRow = row ? vis - perRow : Math.min(vis, perRow);
-      const pr = buildProduct(k); pr.scale.setScalar(SIZE[k]);
-      pr.position.set(s.x + (col - (inRow - 1) / 2) * step + (row ? step / 2 : 0) * 0, s.y, row ? -.17 : .14);
-      pr.rotation.y = ((i * 53) % 7 - 3) * .15;
-      pr.traverse(o => { if (o.isMesh) { o.userData.shelfItem = k; o.userData.shelf = true; } });
-      s.items.add(pr);
-    }
-    s.cap = cap;
-  });
-}
+const shelfSlots = {};
+function rebuildShelfStock() {}
 
 /* ---------- corcho ---------- */
 const board = new THREE.Group();
@@ -1007,36 +1050,9 @@ function rebuildBoard() {
     pins.add(g);
   });
 }
-/* ---------- etiquetas de stock ---------- */
-const shelfLabels = {};
-function updateShelfLabels() {
-  rebuildShelfStock();
-  Object.keys(shelfSlots).forEach(k => {
-    let el = shelfLabels[k];
-    if (!el) { el = document.createElement('div'); el.className = 'slbl'; labelsEl.appendChild(el); shelfLabels[k] = el; }
-    const s = state.stock.find(x => x.clave === k);
-    const n = s && s.cantidad !== null && s.cantidad !== undefined && !isNaN(s.cantidad) ? s.cantidad : null;
-    const nom = PRODUCTOS[k].nombre.replace('Termo ', '').replace('Botella ', '').replace(' (calabaza)', '');
-    if (A_PEDIDO.has(k)) {
-      const c = comprasDe(k);
-      el.textContent = nom + ' · ' + (c.por || c.camino ? [c.por ? c.por + ' por comprar' : '', c.camino ? c.camino + ' en camino' : ''].filter(Boolean).join(' · ') : 'a pedido');
-      el.className = 'slbl' + (c.por ? ' low' : '');
-      return;
-    }
-    el.textContent = nom + ' · ' + (n === null ? 'sin contar' : n);
-    el.className = 'slbl' + (n === null ? ' none' : (n === 0 || (s.minimo !== null && n <= s.minimo)) ? ' low' : '');
-  });
-}
-function placeShelfLabels() {
-  const show = view === 'shelf' || (view === 'main' && !isPortrait());
-  Object.entries(shelfSlots).forEach(([k, s]) => {
-    const el = shelfLabels[k]; if (!el) return;
-    if (!show) { el.style.display = 'none'; return; }
-    _v.copy(s.top).applyMatrix4(shelf.matrixWorld).project(camera);
-    el.style.display = view === 'main' ? 'none' : '';
-    el.style.left = (_v.x * .5 + .5) * innerWidth + 'px'; el.style.top = (-_v.y * .5 + .5) * innerHeight + 'px';
-  });
-}
+/* ---------- estantería (tabla): se redibuja cuando cambian stock o compras ---------- */
+function updateShelfLabels() { if (typeof view !== 'undefined' && view === 'shelf') renderShelf(); }
+function placeShelfLabels() {}
 
 /* =========================================================
    CÁMARA Y ARMADO SEGÚN PANTALLA
@@ -1134,7 +1150,9 @@ function goView(v, instant) {
   const changed = v !== view;
   view = v; const t = views[v];
   document.getElementById('pv').classList.toggle('open', v === 'params');
+  document.getElementById('sv').classList.toggle('open', v === 'shelf');
   if (v === 'params') { document.getElementById('resetCam').style.display = 'none'; renderParams(true); }
+  else if (v === 'shelf') { document.getElementById('resetCam').style.display = 'none'; renderShelf(true); }
   else if (v === 'main') applyMainCam();
   else { camera.position.copy(t.pos); camera.lookAt(t.look); camera.fov = t.fov; camera.updateProjectionMatrix(); document.getElementById('resetCam').style.display = 'none'; }
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
@@ -1438,12 +1456,12 @@ function cardHtml(p) {
   const L = [];
   if (f.nuevo) L.push(`<div class="fl"><em style="background:#d9412b">N</em>Nuevo: entró ${hace(p.ingreso)}</div>`);
   if (f.trabado) L.push(`<div class="fl"><em style="background:#d9412b">!</em>Hace más de 48 h que no avanza</div>`);
-  if (f.sinDiseno) L.push(`<div class="fl"><em style="background:#e0a020">!</em>Falta cargar el diseño</div>`);
+  if (f.sinDiseno) L.push(`<div class="fl"><em style="background:#e0a020">!</em>${p.distintos ? `Faltan diseños (${(p.disenos || []).filter(Boolean).length} de ${unidadesDe(p).length})` : 'Falta cargar el diseño'}</div>`);
   L.push(p.pagado ? `<div class="fl"><em style="background:#2f9e57">$</em>Pagado</div>` : `<div class="fl"><em style="background:#b9b4a8">$</em>Sin pagar</div>`);
   if (p.envio) L.push(`<div class="fl"><em style="background:#6B7B84">→</em>${esc(p.envio)}</div>`);
   const espera = esperaProducto(p);
-  if (espera) L.push(`<div class="fl"><em style="background:#e0a020">ML</em>Esperando producto: ${compraDe(p)}</div>`);
-  const act = z === 0 ? ['dUp', 'Cargar diseño'] : z === 1 ? (espera ? ['llego', 'Llegó el producto'] : ['bGrab', 'Marcar grabado']) : ['bDeliver', 'Entregar'];
+  if (espera) L.push(`<div class="fl"><em style="background:#e0a020">ML</em>Comprar: este pedido tiene el producto pendiente de compra</div>`);
+  const act = z === 0 ? ['dUp', 'Cargar diseño'] : z === 1 ? (espera ? ['llego', 'Ya lo compré'] : ['bGrab', 'Marcar grabado']) : ['bDeliver', 'Entregar'];
   return `<div class="h"><b>${esc(p.nombre || 'Sin nombre')}</b><button class="x" data-a="x" aria-label="Cerrar">×</button></div>
     <div class="pr">${esc(prod)}${p.color ? ' · ' + esc(p.color) : ''}</div>
     <span class="st" style="background:${col}24;color:${ST_INK[z]}"><i style="background:${col}"></i>${ST_TXT[z]}</span>
@@ -1722,9 +1740,8 @@ function renderOrder(id) {
       <dt>ID</dt><dd class="muted">${esc(p.id)}</dd>
     </dl>
     <label class="chk"><input type="checkbox" id="fPagado" ${p.pagado ? 'checked' : ''}> Pagado</label>
-    <div class="sec"><h3>Diseño aprobado</h3><div class="design" id="dz">${p.diseno ? '<p class="muted">Cargando imagen…</p>' : `<p class="muted" style="margin-top:0">${f.sinDiseno ? '<b style="color:#8a5a00">!</b> ' : ''}Todavía no hay diseño cargado.</p>`}
-      <div class="btns">${p.diseno ? '<button class="btn primary" id="dDown">Descargar para LaserGRBL</button>' : ''}${st !== 'entregado' ? `<button class="btn" id="dUp">${p.diseno ? 'Cambiar diseño' : 'Cargar diseño'}</button>` : ''}</div></div></div>
-    ${compraDe(p) && st !== 'entregado' && !p.grabado ? `<div class="sec"><h3>Compra en Mercado Libre</h3><div class="btns" id="buySeg">${COMPRAS.map(c => `<button class="btn${c === compraDe(p) ? ' primary' : ''}" data-c="${c}">${c}</button>`).join('')}</div><p class="muted">Hasta que figure “Llegó” no se puede marcar como grabado.</p></div>` : ''}
+    ${disenoSection(p, st, f)}
+    ${compraDe(p) && st !== 'entregado' && !p.grabado ? `<div class="sec"><h3>Compra</h3>${esperaProducto(p) ? '<p style="margin:0 0 8px">La caja tiene la banderita <b>comprar</b>: falta comprar el producto de este pedido. No se puede marcar como grabado hasta que llegue.</p><button class="btn primary" id="bBought">Ya lo compré (llegó)</button>' : '<p class="muted" style="margin:0 0 8px">El producto ya está comprado.</p><button class="btn small" id="bRebuy">Volver a marcar “comprar”</button>'}</div>` : ''}
     <div class="sec"><h3>Estado</h3><div class="btns">
       ${st === 'abierta' ? `<button class="btn primary" id="bGrab" ${esperaProducto(p) ? 'disabled' : ''}>Marcar grabado</button>` : ''}
       ${st === 'grabado' ? '<button class="btn" id="bUngrab">Volver a “falta grabar”</button><button class="btn primary" id="bDeliver">Marcar entregado</button>' : ''}
@@ -1734,7 +1751,9 @@ function renderOrder(id) {
   const $ = s => pbody.querySelector(s);
   $('#fPagado').onchange = e => flag(p, 'pagado', e.target.checked);
   pbody.querySelectorAll('.ed').forEach(el => { el.onchange = () => saveField(p.id, el.dataset.f, el.value, el); });
-  pbody.querySelectorAll('#buySeg button').forEach(b => b.onclick = () => { if (b.dataset.c !== compraDe(p)) setCompra(p.id, b.dataset.c); });
+  if ($('#bBought')) $('#bBought').onclick = () => setCompra(p.id, 'Llegó');
+  if ($('#bRebuy')) $('#bRebuy').onclick = () => setCompra(p.id, 'Por comprar');
+  wireDiseno(p, $);
   pbody.querySelectorAll('[data-goparams]').forEach(b => b.onclick = () => { closePanel(); goView('params'); });
   $('#fColor').onchange = e => { const prev = { ...p }; applyLocal({ ...p, color: e.target.value }); call('update', { id: p.id, fields: { color: e.target.value } }).then(r => applyLocal(r.pedido)).catch(err => { applyLocal(prev); toast(err.message); }); };
   if ($('#dUp')) $('#dUp').onclick = () => pickFile(p, 'diseno');
@@ -1742,7 +1761,7 @@ function renderOrder(id) {
   if ($('#bUngrab')) $('#bUngrab').onclick = () => flag(p, 'grabado', false);
   if ($('#bUndeliver')) $('#bUndeliver').onclick = () => { flag(p, 'entregado', false); closePanel(); goView('main'); };
   if ($('#bDeliver')) $('#bDeliver').onclick = () => confirmEntrega(p).then(ok => { if (ok) deliver(boxes.get(p.id)); });
-  if (p.diseno) loadDesign(p, $('#dz'), $('#dDown'));
+  if (p.diseno && !p.distintos) loadDesign(p, $('#dz'), $('#dDown'));
 }
 
 // cuántas unidades de un producto "a pedido" hay por comprar / en camino
@@ -1750,8 +1769,8 @@ function comprasDe(k) {
   const r = { por: 0, camino: 0, pedidos: [] };
   state.pedidos.forEach(p => {
     if (p.entregado || p.grabado) return;
-    const it = items(p).filter(i => i.clave === k); if (!it.length) return;
-    const c = compraDe(p), n = it.reduce((a, b) => a + b.cant, 0);
+    const it = items(p).filter(i => i.clave === k); if (!it.length || !A_PEDIDO.has(k)) return;
+    const c = compraDe(p), n = it.reduce((a, b) => a + b.cant, 0); if (!c) return;
     if (c === 'Por comprar') r.por += n; else if (c === 'En camino') r.camino += n;
     if (c !== 'Llegó') r.pedidos.push({ p, n, c });
   });
@@ -1802,7 +1821,7 @@ async function loadDesign(p, el, btn) {
 }
 
 const fileInput = document.getElementById('fileInput');
-function pickFile(p, kind) {
+function pickFile(p, kind, idx) {
   fileInput.value = ''; fileInput.accept = kind === 'foto' ? 'image/*' : 'image/*,.svg,.pdf';
   fileInput.onchange = async () => {
     const file = fileInput.files[0]; if (!file) return;
@@ -1810,8 +1829,8 @@ function pickFile(p, kind) {
     toast('Subiendo ' + file.name + '…');
     const data = await new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.readAsDataURL(file); });
     try {
-      const r = await call('upload', { id: p.id, kind, name: file.name, mime: file.type || 'application/octet-stream', data });
-      const fid = r.pedido[kind];
+      const r = await call('upload', { id: p.id, kind, name: file.name, mime: file.type || 'application/octet-stream', data, ...(idx !== undefined ? { idx } : {}) });
+      const fid = idx !== undefined ? (r.pedido.disenos || [])[idx] : r.pedido[kind];
       fileCache[fid] = { name: file.name, mime: file.type, url: URL.createObjectURL(file) };
       applyLocal(r.pedido); toast(kind === 'foto' ? 'Foto cargada' : 'Diseño cargado');
     } catch (err) { toast('No se pudo subir: ' + err.message); }
@@ -1819,46 +1838,96 @@ function pickFile(p, kind) {
   fileInput.click();
 }
 
-/* ---------- estantería: producto ---------- */
-function openProduct(k) {
+/* ---------- diseños distintos por unidad ---------- */
+function disenoSection(p, st, f) {
+  const us = unidadesDe(p), multi = us.length > 1 && st !== 'entregado', dist = !!p.distintos, soporta = DEMO || p.disenos !== undefined;
+  let h = '<div class="sec"><h3>Diseño aprobado</h3>';
+  if (multi) h += `<label class="chk"><input type="checkbox" id="fDist" ${dist ? 'checked' : ''} ${soporta ? '' : 'disabled'}> Un diseño distinto para cada unidad (${us.length})</label>${soporta ? '' : '<p class="muted">Para usar esto hay que actualizar el script de Apps Script con el Deposito.gs nuevo.</p>'}`;
+  if (multi && dist) {
+    const dis = p.disenos || [], have = us.filter((_, i) => dis[i]).length;
+    h += `<p class="muted" style="margin:6px 0">${have} de ${us.length} cargados</p>` + us.map((u, i) => `<div class="dunit"><div class="dz" id="du${i}">${dis[i] ? '…' : 'sin diseño'}</div><div class="dm"><b>${esc(u)}</b><div class="btns"><button class="btn small" data-dup="${i}">${dis[i] ? 'Cambiar' : 'Cargar diseño'}</button>${dis[i] ? `<button class="btn small" data-ddn="${i}">Descargar</button>` : ''}</div></div></div>`).join('') + '</div>';
+    return h;
+  }
+  h += `<div class="design" id="dz">${p.diseno ? '<p class="muted">Cargando imagen…</p>' : `<p class="muted" style="margin-top:0">${f.sinDiseno ? '<b style="color:#8a5a00">!</b> ' : ''}Todavía no hay diseño cargado.</p>`}
+      <div class="btns">${p.diseno ? '<button class="btn primary" id="dDown">Descargar para LaserGRBL</button>' : ''}${st !== 'entregado' ? `<button class="btn" id="dUp">${p.diseno ? 'Cambiar diseño' : 'Cargar diseño'}</button>` : ''}</div></div></div>`;
+  return h;
+}
+function wireDiseno(p, $) {
+  if ($('#fDist')) $('#fDist').onchange = e => {
+    const v = e.target.checked; applyLocal({ ...p, distintos: v });
+    call('update', { id: p.id, fields: { distintos: v } }).then(r => applyLocal(r.pedido)).catch(err => { applyLocal({ ...p }); toast('No se pudo guardar: ' + err.message); });
+  };
+  pbody.querySelectorAll('[data-dup]').forEach(b => b.onclick = () => pickFile(p, 'diseno', Number(b.dataset.dup)));
+  const dis = p.disenos || [];
+  pbody.querySelectorAll('[data-ddn]').forEach(b => b.onclick = async () => { try { const f = await getFile(dis[Number(b.dataset.ddn)]); const a = document.createElement('a'); a.href = f.url; a.download = f.name || 'diseno'; document.body.appendChild(a); a.click(); a.remove(); } catch (err) { toast('No se pudo descargar: ' + err.message); } });
+  if (p.distintos) dis.forEach((id, i) => { const el = pbody.querySelector('#du' + i); if (!id || !el) return; getFile(id).then(f => { if (el.isConnected) el.innerHTML = /^image\//.test(f.mime) ? `<img src="${f.url}" alt="">` : 'archivo'; }).catch(() => { if (el.isConnected) el.textContent = 'error'; }); });
+}
+
+/* ---------- estantería (tabla simple) ---------- */
+const SHELF_ROWS = ['criollo', 'imperial', 'acero', 'ozz960', 'ozz500', 'matesystem', 'mediamanija'];
+let shelfEdit = false;
+const iconUrl = k => { const cv = cutout(k); return cv.__url || (cv.__url = cv.toDataURL()); };
+function stockOf(k) { const s = state.stock.find(x => x.clave === k); return s && s.cantidad != null && !isNaN(s.cantidad) ? Number(s.cantidad) : null; }
+function setStockQty(k, v) {
+  const prev = state.stock.map(x => ({ ...x })); const it = state.stock.find(x => x.clave === k);
+  if (it) it.cantidad = v; else state.stock.push({ clave: k, producto: PRODUCTOS[k].nombre, cantidad: v, minimo: null });
+  renderShelf(true);
+  clearTimeout(setStockQty['t' + k]); setStockQty['t' + k] = setTimeout(() => call('stock', { clave: k, cantidad: v }).then(r => { state.stock = r.stock; renderShelf(); }).catch(err => { state.stock = prev; renderShelf(true); toast(err.message); }), 500);
+}
+function renderShelf(force) {
+  const box = document.getElementById('sv-body'); if (!box) return;
+  if (!force && box.contains(document.activeElement) && /INPUT/.test(document.activeElement.tagName)) return;
+  const rows = SHELF_ROWS.map(k => {
+    const ped = A_PEDIDO.has(k), c = comprasDe(k), n = stockOf(k);
+    const quien = c.pedidos.map(x => esc(x.p.nombre) + (x.n > 1 ? ' ×' + x.n : '')).join(', ');
+    const stockCell = ped ? '<span class="tag">A pedido</span>'
+      : shelfEdit ? `<div class="stp"><button class="btn small" data-sm="${k}">−</button><input class="i" type="number" min="0" value="${n ?? ''}" placeholder="—" data-sn="${k}"><button class="btn small" data-sp="${k}">+</button></div>`
+      : `<b class="${n === 0 ? 'low' : ''}">${n === null ? 'sin contar' : n}</b>`;
+    return `<tr data-k="${k}"><td class="ic"><img src="${iconUrl(k)}" alt=""></td><td><b>${esc(PRODUCTOS[k].nombre)}</b>${c.por ? `<span class="pill mob">${c.por} por comprar</span>` : ''}${quien ? `<small>Para comprar: ${quien}</small>` : ''}</td><td class="num">${stockCell}</td><td class="num col-c">${c.por ? `<span class="pill">${c.por} por comprar</span>` : '<span class="muted">—</span>'}</td></tr>`;
+  }).join('');
+  box.innerHTML = `<table class="stbl"><thead><tr><th></th><th>Producto</th><th class="num">Stock</th><th class="num col-c">Compras</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="muted" style="margin:10px 4px">Mates de acero, botellas y termos se compran a pedido: al armar un pedido, la caja lleva la banderita “comprar”.${shelfEdit ? ' Sumá o restá stock cuando compres.' : ''}</p>`;
+  document.getElementById('shelfEdit').textContent = shelfEdit ? '✓ Listo' : '✎ Editar';
+  box.querySelectorAll('[data-sm]').forEach(b => b.onclick = () => setStockQty(b.dataset.sm, Math.max(0, (stockOf(b.dataset.sm) ?? 0) - 1)));
+  box.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => setStockQty(b.dataset.sp, (stockOf(b.dataset.sp) ?? 0) + 1));
+  box.querySelectorAll('[data-sn]').forEach(i => i.onchange = () => { const v = i.value === '' ? null : Math.max(0, parseInt(i.value, 10) || 0); setStockQty(i.dataset.sn, v); });
+  if (!shelfEdit) box.querySelectorAll('tr[data-k]').forEach(tr => tr.onclick = () => openArmar(tr.dataset.k));
+}
+document.getElementById('shelfEdit').onclick = () => { shelfEdit = !shelfEdit; renderShelf(true); };
+document.getElementById('shelfNew').onclick = () => openArmar();
+
+/* ---------- + armar pedido (elegís productos de la estantería) ---------- */
+function openArmar(pre) {
   if (panelCtx && panelCtx.onClose) panelCtx.onClose();
-  panelCtx = { k, render: () => openProduct(k) };
-  const s = state.stock.find(x => x.clave === k) || { cantidad: null, minimo: null };
-  ptitle.textContent = PRODUCTOS[k].nombre;
-  const n = s.cantidad === null || s.cantidad === undefined || isNaN(s.cantidad) ? null : s.cantidad;
-  const aPed = A_PEDIDO.has(k), cmp = aPed ? comprasDe(k) : null;
+  panelCtx = { armar: true };
+  ptitle.textContent = 'Armar pedido';
+  const qty = {}; SHELF_ROWS.forEach(k => qty[k] = 0); if (pre) qty[pre] = 1;
   pbody.innerHTML = `
-    ${aPed ? `<div class="sec" style="border:0;margin:0;padding:0"><h3>A pedido (Mercado Libre)</h3>
-      <p style="margin:0 0 8px"><b>${cmp.por}</b> por comprar · <b>${cmp.camino}</b> en camino</p>
-      ${cmp.pedidos.length ? cmp.pedidos.map(x => `<div class="edrow" style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span style="flex:1;font-size:14px">${esc(x.p.nombre)}${x.n > 1 ? ' · ' + x.n + ' ×' : ''}</span><select class="i" style="width:auto;padding:5px 8px" data-buy="${esc(x.p.id)}">${COMPRAS.map(c => `<option ${c === x.c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>`).join('') : '<p class="muted">No hay pedidos esperando este producto.</p>'}
-      <p class="muted">No lleva stock: se compra cuando entra un pedido. Cuando llega, marcá “Llegó” y el pedido se puede grabar.</p></div>`
-    : `<div class="sec" style="border:0;margin:0;padding:0"><h3>Stock</h3>
-      <div class="stockbox"><button class="btn" id="sm">−</button><span class="n" id="sn">${n === null ? '—' : n}</span><button class="btn" id="sp">+</button></div>
-      <p class="muted">${n === null ? 'Todavía sin contar. Tocá + para empezar.' : s.minimo !== null ? `Mínimo: ${s.minimo}` : ''} Se descuenta solo cuando entra un pedido.</p></div>`}
-    <div class="sec"><h3>Nuevo pedido</h3>
+    <div class="sec" style="border:0;margin:0;padding:0"><h3>Productos</h3>
+      ${SHELF_ROWS.map(k => { const ped = A_PEDIDO.has(k), n = stockOf(k); return `<div class="arow" data-k="${k}"><img src="${iconUrl(k)}" alt=""><div class="an"><b>${esc(PRODUCTOS[k].nombre)}</b><small>${ped ? 'a pedido: la caja lleva la banderita “comprar”' : n === null ? 'stock sin contar' : n === 0 ? 'sin stock' : 'en stock: ' + n}</small></div><div class="stp"><button class="btn small" data-m>−</button><span class="qn" data-q>0</span><button class="btn small" data-p>+</button></div></div>`; }).join('')}
+    </div>
+    <div class="sec"><h3>Cliente</h3>
       <label class="f">Nombre del cliente *</label><input class="i" id="oN" autocomplete="off">
       <label class="f">WhatsApp</label><input class="i" id="oW" inputmode="tel" autocomplete="off">
-      <div style="display:flex;gap:10px"><div style="flex:1"><label class="f">Cantidad</label><input class="i" id="oC" type="number" min="1" value="1"></div>
-      <div style="flex:1"><label class="f">Color</label><select class="i" id="oK"><option value="">De fábrica</option>${Object.keys(COLORES).filter(c => !['verde militar', 'marron'].includes(c)).map(c => `<option>${c}</option>`).join('')}</select></div></div>
+      <label class="f">Color</label><select class="i" id="oK"><option value="">De fábrica</option>${Object.keys(COLORES).filter(c => !['verde militar', 'marron'].includes(c)).map(c => `<option>${c}</option>`).join('')}</select>
       <label class="f">Idea de diseño</label><textarea class="i" id="oI"></textarea>
       <label class="f">Entrega</label><select class="i" id="oE"><option>Retira</option><option>Envío</option></select>
       <label class="chk"><input type="checkbox" id="oP"> Pagado</label>
-      <button class="btn primary" id="oGo" style="width:100%">Grabar</button>
+      <button class="btn primary" id="oGo" style="width:100%">Armar pedido</button>
       <p class="muted">Se anota en la planilla y aparece una caja abierta en el depósito.</p></div>`;
   const $ = q => pbody.querySelector(q);
-  const setStock = v => { const prev = state.stock.map(x => ({ ...x })); const it = state.stock.find(x => x.clave === k); if (it) it.cantidad = v; else state.stock.push({ clave: k, producto: PRODUCTOS[k].nombre, cantidad: v, minimo: null }); updateShelfLabels(); $('#sn').textContent = v;
-    clearTimeout(setStock.t); setStock.t = setTimeout(() => call('stock', { clave: k, cantidad: v }).then(r => { state.stock = r.stock; updateShelfLabels(); }).catch(err => { state.stock = prev; updateShelfLabels(); toast(err.message); }), 600); };
-  pbody.querySelectorAll('[data-buy]').forEach(sel => sel.onchange = () => setCompra(sel.dataset.buy, sel.value));
-  if ($('#sm')) $('#sm').onclick = () => { const it = state.stock.find(x => x.clave === k); const c = it && it.cantidad != null ? it.cantidad : 0; setStock(Math.max(0, c - 1)); };
-  if ($('#sp')) $('#sp').onclick = () => { const it = state.stock.find(x => x.clave === k); const c = it && it.cantidad != null ? it.cantidad : 0; setStock(c + 1); };
+  const paint = () => pbody.querySelectorAll('.arow').forEach(r => { const k = r.dataset.k, n = stockOf(k), cap = A_PEDIDO.has(k) || n === null ? 99 : n; r.querySelector('[data-q]').textContent = qty[k]; r.querySelector('[data-m]').disabled = qty[k] <= 0; r.querySelector('[data-p]').disabled = qty[k] >= cap; });
+  pbody.querySelectorAll('.arow').forEach(r => { const k = r.dataset.k; r.querySelector('[data-m]').onclick = () => { qty[k] = Math.max(0, qty[k] - 1); paint(); }; r.querySelector('[data-p]').onclick = () => { qty[k]++; paint(); }; });
+  paint();
   $('#oGo').onclick = async () => {
     const nombre = $('#oN').value.trim(); if (!nombre) { $('#oN').focus(); toast('Falta el nombre'); return; }
-    const order = { producto: PRODUCTOS[k].nombre, cantidad: Math.max(1, parseInt($('#oC').value, 10) || 1), nombre, whatsapp: $('#oW').value.trim(), color: $('#oK').value, idea: $('#oI').value.trim(), envio: $('#oE').value, pagado: $('#oP').checked };
-    const ok = await confirmBox('¿Grabar?', `${order.cantidad} × ${PRODUCTOS[k].nombre} para ${nombre}.`, 'Grabar'); if (!ok) return;
+    const ks = SHELF_ROWS.filter(k => qty[k] > 0); if (!ks.length) { toast('Elegí al menos un producto'); return; }
+    const order = { producto: ks.map(k => `${qty[k]} × ${PRODUCTOS[k].nombre}`).join(' + '), cantidad: ks.reduce((a, k) => a + qty[k], 0), nombre, whatsapp: $('#oW').value.trim(), color: $('#oK').value, idea: $('#oI').value.trim(), envio: $('#oE').value, pagado: $('#oP').checked };
+    const ok = await confirmBox('¿Armar pedido?', `${order.producto} para ${nombre}.${ks.some(k => A_PEDIDO.has(k)) ? ' La caja va a llevar la banderita “comprar”.' : ''}`, 'Armar'); if (!ok) return;
     $('#oGo').disabled = true;
     try {
       const r = await call('create', { order });
-      if (r.stock) state.stock = r.stock; else { const it = state.stock.find(x => x.clave === k); if (it && it.cantidad != null) it.cantidad -= order.cantidad; }
+      if (r.stock) state.stock = r.stock;
       state.pedidos.push(r.pedido);
       closePanel(); goView('main');
       setTimeout(() => { syncBoxes(true); toast(`Caja nueva: ${nombre}`); }, 500);
@@ -1939,7 +2008,7 @@ async function load(first) {
     lastOk = Date.now();
     syncBoxes(!first);
     const editing = document.activeElement && document.activeElement.closest && document.activeElement.closest('#pbody, #pv') && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-    if (!editing) { if (panelCtx && panelCtx.render && panelCtx.id) panelCtx.render(); if (view === 'params') renderParams(); }
+    if (!editing) { if (panelCtx && panelCtx.render && panelCtx.id) panelCtx.render(); if (view === 'params') renderParams(); if (view === 'shelf') renderShelf(); }
   } catch (err) {
     if (/PIN/.test(err.message)) { loading = false; await askPin(err.message); return load(first); }
     toast('No se pudo leer la planilla: ' + err.message);
@@ -1984,6 +2053,7 @@ function tick() {
     }
     if (u.content.visible) u.content.children.forEach(pr => { if (pr.userData.baseY !== undefined) { pr.position.y = pr.userData.baseY + .05 + Math.sin(t * 1.6 + pr.userData.phase + g.position.x) * .045; pr.rotation.y += dt * .35; } });
     if (u.nuevo.visible) u.nuevo.scale.setScalar(1 + Math.sin(t * 4 + g.position.x) * .07);
+    if (u.buy && u.buy.visible) u.buyCloth.rotation.y = Math.sin(t * 4.3 + g.position.x + 1) * .4;
     if (u.flag.visible) { u.flagCloth.rotation.y = Math.sin(t * 5 + g.position.x) * .45; u.flag.position.y = BH + Math.abs(Math.sin(t * 3)) * .06; }
   }
   outlineM.opacity = .35 + .2 * Math.sin(t * 3);
@@ -2001,7 +2071,7 @@ resize();
 await load(true);
 document.getElementById('loading').style.opacity = 0; setTimeout(() => document.getElementById('loading').remove(), 450);
 tick();
-window.__dbg = { state, boxes, goView, camera, scene, openOrder, openProduct, openDelivered, pit, disp, laser, design, deliver, flag, zoomAt, STATIONS, get pinned() { return pinnedId; } };
+window.__dbg = { get state() { return state; }, boxes, goView, camera, scene, openOrder, openArmar, renderShelf, openDelivered, pit, disp, laser, design, deliver, flag, zoomAt, STATIONS, get pinned() { return pinnedId; } };
 </script>
 </body>
 </html>
