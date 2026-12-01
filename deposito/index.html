@@ -74,6 +74,7 @@ button{font:inherit;cursor:pointer}
 .stbl tbody tr[data-k]{cursor:pointer}
 .stbl tbody tr[data-k]:hover{background:#fbfbf7}
 .stbl .low{color:var(--bad)}
+.shh{font:700 13px var(--t);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:4px 4px 8px}.buy{display:grid;gap:8px;margin-bottom:18px}.buyc{display:flex;gap:10px;align-items:center;background:#fff8e6;border:1px solid #f0d58a;border-radius:16px;padding:10px 12px}.buyc img{width:42px;height:42px;object-fit:contain}.buyc .bn{flex:1;min-width:0}.buyc .bn small{display:block;color:var(--muted);font-size:13px}.buyalert{background:#fff8e6;border:1px solid #f0d58a;border-radius:14px;padding:12px;margin:12px 0}.buyalert p{margin:4px 0 10px;font-size:13px}
 .tag{font-size:12px;background:#eef0e8;border-radius:99px;padding:3px 9px;color:var(--muted)}
 .pill{font-size:12px;background:#fdecd0;color:#8a5a00;border-radius:99px;padding:3px 9px;font-weight:700}
 .stp{display:inline-flex;gap:6px;align-items:center}
@@ -207,7 +208,7 @@ a{color:var(--pine)}
   </div>
 </div>
 <nav class="tabs"><button data-v="main" class="on">Pedidos <b id="tcPed"></b></button><button data-v="shelf">Estantería</button><button data-v="board">Corcho <b id="tcBoard"></b><b id="tcDebt" class="debt"></b></button><button data-v="params">Parámetros</button></nav>
-<div id="sv"><div class="wrap"><h1>Estantería</h1><p class="sub">Lo que hay en stock y lo que hay que comprar.</p><div id="sv-body"></div></div>
+<div id="sv"><div class="wrap"><h1>Estantería</h1><p class="sub">Qué hay que comprar y qué hay en stock.</p><div id="sv-body"></div></div>
 <div class="fab"><button class="btn primary" id="shelfNew">+ Armar pedido</button><button class="btn" id="shelfEdit">✎ Editar</button></div></div>
 <div id="pv"><div class="wrap"><h1>Parámetros del láser</h1><p class="sub">Tocá cualquier valor para editarlo: se guarda solo en la planilla.</p><div id="pnote"></div><div class="pgrid" id="pgrid"></div></div></div>
 <div id="fade"></div>
@@ -1725,6 +1726,7 @@ function renderOrder(id) {
   const stLbl = { abierta: 'Falta grabar', grabado: 'Grabado · listo para entregar', entregado: 'Entregado' }[st];
   pbody.innerHTML = `
     <span class="state s-${st}">${stLbl}</span>
+    ${compraDe(p) && st !== 'entregado' && !p.grabado ? (esperaProducto(p) ? '<div class="buyalert"><b>Falta comprar el producto</b><p>Cuando llegue, tocá el botón. Hasta entonces no se puede grabar.</p><button class="btn primary" id="bBought" style="width:100%">Ya lo compré</button></div>' : '<p class="muted" style="margin:10px 0">Producto comprado ✓ <a href="#" id="bRebuy">deshacer</a></p>') : ''}
     ${f.trabado ? `<p style="color:var(--bad);margin:0 0 10px;font-size:13px"><b>!</b> Hace más de 48 h que este pedido no avanza.</p>` : ''}
     <dl>
       <dt>Nombre</dt><dd><input class="i ed" data-f="nombre" value="${esc(p.nombre)}"><span class="sv" style="display:block;text-align:left;margin:2px 0 0"></span></dd>
@@ -1741,7 +1743,6 @@ function renderOrder(id) {
     </dl>
     <label class="chk"><input type="checkbox" id="fPagado" ${p.pagado ? 'checked' : ''}> Pagado</label>
     ${disenoSection(p, st, f)}
-    ${compraDe(p) && st !== 'entregado' && !p.grabado ? `<div class="sec"><h3>Compra</h3>${esperaProducto(p) ? '<p style="margin:0 0 8px">La caja tiene la banderita <b>comprar</b>: falta comprar el producto de este pedido. No se puede marcar como grabado hasta que llegue.</p><button class="btn primary" id="bBought">Ya lo compré (llegó)</button>' : '<p class="muted" style="margin:0 0 8px">El producto ya está comprado.</p><button class="btn small" id="bRebuy">Volver a marcar “comprar”</button>'}</div>` : ''}
     <div class="sec"><h3>Estado</h3><div class="btns">
       ${st === 'abierta' ? `<button class="btn primary" id="bGrab" ${esperaProducto(p) ? 'disabled' : ''}>Marcar grabado</button>` : ''}
       ${st === 'grabado' ? '<button class="btn" id="bUngrab">Volver a “falta grabar”</button><button class="btn primary" id="bDeliver">Marcar entregado</button>' : ''}
@@ -1752,7 +1753,7 @@ function renderOrder(id) {
   $('#fPagado').onchange = e => flag(p, 'pagado', e.target.checked);
   pbody.querySelectorAll('.ed').forEach(el => { el.onchange = () => saveField(p.id, el.dataset.f, el.value, el); });
   if ($('#bBought')) $('#bBought').onclick = () => setCompra(p.id, 'Llegó');
-  if ($('#bRebuy')) $('#bRebuy').onclick = () => setCompra(p.id, 'Por comprar');
+  if ($('#bRebuy')) $('#bRebuy').onclick = e => { e.preventDefault(); setCompra(p.id, 'Por comprar'); };
   wireDiseno(p, $);
   pbody.querySelectorAll('[data-goparams]').forEach(b => b.onclick = () => { closePanel(); goView('params'); });
   $('#fColor').onchange = e => { const prev = { ...p }; applyLocal({ ...p, color: e.target.value }); call('update', { id: p.id, fields: { color: e.target.value } }).then(r => applyLocal(r.pedido)).catch(err => { applyLocal(prev); toast(err.message); }); };
@@ -1877,16 +1878,18 @@ function setStockQty(k, v) {
 function renderShelf(force) {
   const box = document.getElementById('sv-body'); if (!box) return;
   if (!force && box.contains(document.activeElement) && /INPUT/.test(document.activeElement.tagName)) return;
-  const rows = SHELF_ROWS.map(k => {
-    const ped = A_PEDIDO.has(k), c = comprasDe(k), n = stockOf(k);
-    const quien = c.pedidos.map(x => esc(x.p.nombre) + (x.n > 1 ? ' ×' + x.n : '')).join(', ');
-    const stockCell = ped ? '<span class="tag">A pedido</span>'
-      : shelfEdit ? `<div class="stp"><button class="btn small" data-sm="${k}">−</button><input class="i" type="number" min="0" value="${n ?? ''}" placeholder="—" data-sn="${k}"><button class="btn small" data-sp="${k}">+</button></div>`
+  const pend = [];
+  state.pedidos.forEach(p => { if (!esperaProducto(p)) return; const its = items(p).filter(i => A_PEDIDO.has(i.clave)); if (its.length) pend.push({ p, its }); });
+  const comprar = pend.length ? `<h2 class="shh">Para comprar <span class="pill">${pend.length}</span></h2><div class="buy">${pend.map(({ p, its }) => `<div class="buyc"><img src="${iconUrl(its[0].clave)}" alt=""><div class="bn"><b>${esc(its.map(i => (i.cant > 1 ? i.cant + ' × ' : '') + PRODUCTOS[i.clave].nombre).join(' + '))}</b><small>para ${esc(p.nombre)}</small></div><button class="btn primary" data-bought="${esc(p.id)}">Ya lo compré</button></div>`).join('')}</div>` : '<p class="muted" style="margin:0 4px 14px">Nada para comprar por ahora ✓</p>';
+  const rows = SHELF_ROWS.filter(k => !A_PEDIDO.has(k)).map(k => {
+    const n = stockOf(k);
+    const stockCell = shelfEdit ? `<div class="stp"><button class="btn small" data-sm="${k}">−</button><input class="i" type="number" min="0" value="${n ?? ''}" placeholder="—" data-sn="${k}"><button class="btn small" data-sp="${k}">+</button></div>`
       : `<b class="${n === 0 ? 'low' : ''}">${n === null ? 'sin contar' : n}</b>`;
-    return `<tr data-k="${k}"><td class="ic"><img src="${iconUrl(k)}" alt=""></td><td><b>${esc(PRODUCTOS[k].nombre)}</b>${c.por ? `<span class="pill mob">${c.por} por comprar</span>` : ''}${quien ? `<small>Para comprar: ${quien}</small>` : ''}</td><td class="num">${stockCell}</td><td class="num col-c">${c.por ? `<span class="pill">${c.por} por comprar</span>` : '<span class="muted">—</span>'}</td></tr>`;
+    return `<tr data-k="${k}"><td class="ic"><img src="${iconUrl(k)}" alt=""></td><td><b>${esc(PRODUCTOS[k].nombre)}</b></td><td class="num">${stockCell}</td></tr>`;
   }).join('');
-  box.innerHTML = `<table class="stbl"><thead><tr><th></th><th>Producto</th><th class="num">Stock</th><th class="num col-c">Compras</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="muted" style="margin:10px 4px">Mates de acero, botellas y termos se compran a pedido: al armar un pedido, la caja lleva la banderita “comprar”.${shelfEdit ? ' Sumá o restá stock cuando compres.' : ''}</p>`;
+  box.innerHTML = `${comprar}<h2 class="shh">En stock</h2><table class="stbl"><tbody>${rows}</tbody></table>
+    <p class="muted" style="margin:10px 4px">${shelfEdit ? 'Sumá o restá cuando compres.' : 'Botellas, termos y mates de acero se compran a pedido, no tienen stock.'}</p>`;
+  box.querySelectorAll('[data-bought]').forEach(b => b.onclick = () => setCompra(b.dataset.bought, 'Llegó'));
   document.getElementById('shelfEdit').textContent = shelfEdit ? '✓ Listo' : '✎ Editar';
   box.querySelectorAll('[data-sm]').forEach(b => b.onclick = () => setStockQty(b.dataset.sm, Math.max(0, (stockOf(b.dataset.sm) ?? 0) - 1)));
   box.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => setStockQty(b.dataset.sp, (stockOf(b.dataset.sp) ?? 0) + 1));
